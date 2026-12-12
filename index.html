@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ایجنت اسناد</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">س</span>
+      <div class="brand-text">
+        <h1>ایجنت اسناد</h1>
+        <p id="fileLabel">فایلی انتخاب نشده</p>
+      </div>
+    </div>
+    <button id="settingsBtn" class="icon-btn" title="تنظیمات مدل" aria-label="تنظیمات">⚙</button>
+  </header>
+
+  <main class="main">
+    <section id="dropZone" class="drop">
+      <div class="drop-inner">
+        <div class="drop-icon">＋</div>
+        <h2>فایل را انتخاب کن</h2>
+        <p class="muted">اکسل (xlsx، csv) · ورد (docx) · متن (txt، md)</p>
+        <label class="primary-btn">
+          انتخاب فایل
+          <input id="fileInput" type="file" accept=".xlsx,.xlsm,.csv,.docx,.txt,.md,.json" hidden>
+        </label>
+        <p class="muted small">فایل روی دستگاه می‌ماند؛ فقط متنِ خوانده‌شده از فایل برای مدل فرستاده می‌شود.</p>
+      </div>
+    </section>
+
+    <section id="workspace" class="workspace hidden">
+      <div class="filecard">
+        <div class="filecard-main">
+          <span id="fileBadge" class="badge">xlsx</span>
+          <div class="filecard-text">
+            <strong id="fileName">—</strong>
+            <small id="fileMeta">—</small>
+          </div>
+        </div>
+        <div class="filecard-actions">
+          <button id="downloadBtn" class="ghost-btn">دانلود</button>
+          <button id="undoBtn" class="ghost-btn">واگرد</button>
+          <button id="resetBtn" class="ghost-btn">فایل دیگر</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="chat">چت</button>
+        <button class="tab" data-tab="preview">پیش‌نمایش</button>
+        <button class="tab" data-tab="outputs">ساخته‌شده‌ها <span id="outCount" class="pill hidden">0</span></button>
+      </div>
+
+      <div id="panelChat" class="panel">
+        <div id="messages" class="messages"></div>
+        <div id="suggestions" class="suggestions"></div>
+        <form id="chatForm" class="composer">
+          <textarea id="chatInput" rows="1" placeholder="مثلاً: ستون قیمت را ۱۰٪ زیاد کن"></textarea>
+          <button id="sendBtn" type="submit" class="send-btn" aria-label="ارسال">↑</button>
+        </form>
+      </div>
+
+      <div id="panelPreview" class="panel hidden">
+        <div id="preview" class="preview"></div>
+      </div>
+
+      <div id="panelOutputs" class="panel hidden">
+        <div id="outputs" class="outputs"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-card">
+    <h2>تنظیمات مدل</h2>
+    <p class="hint">هر سرویسی که با API سازگار با OpenAI کار می‌کند قبول است (OpenAI، OpenRouter، Ollama و…). کلید فقط در همین مرورگر ذخیره می‌شود؛ کلیدت را از پنل همان سرویس بگیر (مثلاً platform.openai.com یا openrouter.ai).</p>
+    <label>آدرس سرویس (base URL)
+      <input id="setBaseUrl" type="url" placeholder="https://api.openai.com/v1" dir="ltr" autocapitalize="off" autocorrect="off">
+    </label>
+    <label>کلید API
+      <input id="setApiKey" type="password" placeholder="sk-..." dir="ltr" autocapitalize="off" autocorrect="off">
+    </label>
+    <label>نام مدل
+      <input id="setModel" type="text" placeholder="gpt-4o-mini" dir="ltr" autocapitalize="off" autocorrect="off">
+    </label>
+    <div class="modal-actions">
+      <button id="saveSettings" class="primary-btn">ذخیره</button>
+      <button id="closeSettings" class="ghost-btn">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="jszip.min.js"></script>
+<script src="exceljs.min.js"></script>
+<script src="docs.js"></script>
+<script src="llm.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
