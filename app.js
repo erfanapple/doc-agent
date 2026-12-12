@@ -279,11 +279,6 @@ async function send(text) {
   if (!S.orig) { toast('اول یک فایل انتخاب کن'); return; }
 
   var settings = loadSettings();
-  if (!settings.apiKey && !isLocalBase(settings.baseUrl)) {
-    openSettings();
-    toast('کلید API را در تنظیمات بگذار');
-    return;
-  }
 
   $('chatInput').value = '';
   autoGrow();
@@ -462,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function () {
   $('closeSettings').addEventListener('click', closeSettings);
   $('saveSettings').addEventListener('click', function () {
     saveSettings({
-      baseUrl: $('setBaseUrl').value.trim() || DEFAULT_SETTINGS.baseUrl,
+      baseUrl: normalizeBase($('setBaseUrl').value),
       apiKey: $('setApiKey').value.trim(),
       model: $('setModel').value.trim() || DEFAULT_SETTINGS.model
     });

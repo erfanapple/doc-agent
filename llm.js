@@ -12,10 +12,19 @@ function loadSettings() {
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') || {}; } catch (e) { saved = {}; }
   return {
-    baseUrl: saved.baseUrl || DEFAULT_SETTINGS.baseUrl,
+    baseUrl: normalizeBase(saved.baseUrl || DEFAULT_SETTINGS.baseUrl),
     apiKey: saved.apiKey || '',
     model: saved.model || DEFAULT_SETTINGS.model
   };
+}
+
+function normalizeBase(url) {
+  var base = String(url === undefined || url === null ? '' : url).trim();
+  if (!base) base = DEFAULT_SETTINGS.baseUrl;
+  if (!/^https?:\/\//i.test(base)) base = 'http://' + base;
+  base = base.replace(/\/+$/, '');
+  if (/^https?:\/\/[^/]+:11434$/i.test(base)) base += '/v1';
+  return base;
 }
 
 function saveSettings(patch) {
@@ -91,8 +100,7 @@ function buildSystemPrompt(state, orig) {
 
 async function callModel(opts) {
   var settings = opts.settings || loadSettings();
-  var base = String(settings.baseUrl || DEFAULT_SETTINGS.baseUrl).replace(/\/+$/, '');
-  if (!settings.apiKey && !isLocalBase(base)) throw new Error('کلید API تنظیم نشده است');
+  var base = normalizeBase(settings.baseUrl);
 
   var body = {
     model: settings.model || DEFAULT_SETTINGS.model,
@@ -106,16 +114,18 @@ async function callModel(opts) {
     method: 'POST',
     headers: headers,
     body: JSON.stringify(body)
+  }).catch(function () {
+    throw new Error('به «' + base + '» وصل نشدم. اگر سرویس محلی است، اجرا بودنش را چک کن (ollama serve) و اینکه آدرس با http:// شروع شود.');
   });
 
   if (!res.ok) {
     var detail = '';
     try { detail = (await res.text()).slice(0, 400); } catch (e) { detail = ''; }
-    if (res.status === 401) {
-      throw new Error('کلید API پذیرفته نشد (۴۰۱). اگر مدل محلی (Ollama و…) است کلید لازم نیست؛ آدرس سرویس را چک کن.');
-    }
-    if (res.status === 403) {
-      throw new Error('سرویس مدل اجازه نداد (۴۰۳) — معمولاً مشکل CORS یا مجوز مبدأ (OLLAMA_ORIGINS) است.');
+    if (res.status === 401 || res.status === 403) {
+      if (isLocalBase(base)) {
+        throw new Error('سرویس محلی درخواست را رد کرد (' + res.status + ') — مجوز مبدأ را باز کن: OLLAMA_ORIGINS="*" ollama serve');
+      }
+      throw new Error('کلید API پذیرفته نشد (' + res.status + '). کلید را در ⚙ بگذار یا درست کن.');
     }
     throw new Error('خطای مدل ' + res.status + ' — ' + detail);
   }

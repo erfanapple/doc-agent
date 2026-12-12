@@ -78,12 +78,12 @@
 <div id="settingsModal" class="modal hidden">
   <div class="modal-card">
     <h2>تنظیمات مدل</h2>
-    <p class="hint">هر سرویسی که با API سازگار با OpenAI کار می‌کند قبول است (OpenAI، OpenRouter، Ollama و…). کلید فقط در همین مرورگر ذخیره می‌شود؛ کلیدت را از پنل همان سرویس بگیر (مثلاً platform.openai.com یا openrouter.ai).</p>
+    <p class="hint">کلید فقط برای سرویس‌های بیرونی لازم است؛ با مدل محلی (Ollama) خالی بگذار. آدرس بدون http:// هم قبول است و خودش اضافه می‌شود.</p>
     <label>آدرس سرویس (base URL)
       <input id="setBaseUrl" type="url" placeholder="https://api.openai.com/v1" dir="ltr" autocapitalize="off" autocorrect="off">
     </label>
-    <label>کلید API
-      <input id="setApiKey" type="password" placeholder="sk-..." dir="ltr" autocapitalize="off" autocorrect="off">
+    <label>کلید API (برای مدل محلی خالی)
+      <input id="setApiKey" type="password" placeholder="sk-... یا خالی" dir="ltr" autocapitalize="off" autocorrect="off">
     </label>
     <label>نام مدل
       <input id="setModel" type="text" placeholder="gpt-4o-mini" dir="ltr" autocapitalize="off" autocorrect="off">
