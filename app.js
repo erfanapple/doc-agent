@@ -279,7 +279,7 @@ async function send(text) {
   if (!S.orig) { toast('اول یک فایل انتخاب کن'); return; }
 
   var settings = loadSettings();
-  if (!settings.apiKey) {
+  if (!settings.apiKey && !isLocalBase(settings.baseUrl)) {
     openSettings();
     toast('کلید API را در تنظیمات بگذار');
     return;

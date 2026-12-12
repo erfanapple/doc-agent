@@ -30,6 +30,32 @@ python3 -m http.server 8000
 
 هر سرویس سازگار با OpenAI کار می‌کند (OpenRouter، Ollama و…). کلید فقط در `localStorage` همان مرورگر می‌ماند و در مخزن نیست. بدون کلید هم می‌شود فایل باز کرد و پیش‌نمایش گرفت.
 
+### مدل محلی با Ollama
+
+| فیلد | مقدار |
+|---|---|
+| base URL | `http://localhost:11434/v1` |
+| کلید API | خالی بگذار (برای آدرس‌های محلی لازم نیست) |
+| مدل | مثلاً `qwen2.5:7b` |
+
+اول مدل را بکش و سرویس را بالا بیاور:
+
+```bash
+ollama pull qwen2.5:7b
+ollama serve
+```
+
+اجازهٔ مبدأ (CORS): صفحه از `http://localhost:8000` سرو می‌شود، پس Ollama باید این مبدأ را قبول کند وگرنه مرورگر درخواست را می‌بندد:
+
+```bash
+OLLAMA_ORIGINS="*" ollama serve
+```
+
+- macOS با اپ منو-نوار: `launchctl setenv OLLAMA_ORIGINS "*"` و بعد اپ Ollama را ببند و باز کن.
+- Linux با systemd: در فایل سرویس `Environment="OLLAMA_ORIGINS=*"` بگذار و `systemctl daemon-reload && systemctl restart ollama`.
+
+نکته: مدل باید JSON و پیروی از دستور را تمیز انجام دهد؛ مدل‌های ۷B و کوچک‌تر برای این کار بدقلق‌اند. `qwen2.5:14b` یا بالاتر بهتر جواب می‌دهد.
+
 ## فرمت‌ها
 
 ورودی: `.xlsx`، `.csv`، `.docx`، `.txt`، `.md`
